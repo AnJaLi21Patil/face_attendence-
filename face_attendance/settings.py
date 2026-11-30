@@ -40,8 +40,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
-WSGI_APPLICATION = "config.wsgi.application"
+ROOT_URLCONF = "face_attendance.urls"
+WSGI_APPLICATION = "face_attendance.wsgi.application"
 
 TEMPLATES = [
     {
