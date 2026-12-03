@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Register employee</h2>
+  <form id="f">{% csrf_token %}
+    <div class="row">
+      <input name="emp_id" placeholder="Employee ID" required maxlength="32">
+      <input name="name" placeholder="Full name" required maxlength="120">
+      <input name="department" placeholder="Department" maxlength="80">
+    </div>
+    <div class="row"><input type="file" name="photo" accept="image/*" capture="user" required></div>
+    <p class="muted">The photo must show exactly one face, clearly lit.</p>
+    <button id="submit">Register employee</button>
+    <span id="msg" role="status" aria-live="polite"></span>
+  </form>
+</div>
+<div class="card">
+  <h2>Registered employees</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p id="empty" class="muted" hidden>No employees yet. Register the first one above.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const csrf=document.querySelector("[name=csrfmiddlewaretoken]").value;
+const form=document.getElementById("f"), msg=document.getElementById("msg"),
+      rows=document.getElementById("rows"), empty=document.getElementById("empty");
+
+async function load(){
+  const list=await (await fetch("/api/employees/")).json();
+  rows.replaceChildren();
+  empty.hidden=list.length>0;
+  for(const e of list){
+    const tr=document.createElement("tr");
+    tr.append(cell(e.emp_id),cell(e.name),cell(e.department||"–"));
+    const td=document.createElement("td"), b=document.createElement("button");
+    b.textContent="Remove"; b.className="danger";
+    b.onclick=async()=>{
+      if(!confirm("Remove "+e.name+"? Their past attendance is kept.")) return;
+      await fetch("/api/employees/"+e.id+"/",{method:"DELETE",headers:{"X-CSRFToken":csrf}});
+      load();
+    };
+    td.append(b); tr.append(td); rows.append(tr);
+  }
+}
+
+form.addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const btn=document.getElementById("submit"); btn.disabled=true;
+  msg.textContent="Registering…"; msg.className="muted";
+  try{
+    const r=await fetch("/api/employees/",{method:"POST",body:new FormData(form),headers:{"X-CSRFToken":csrf}});
+    const d=await r.json();
+    if(r.ok){ msg.textContent=d.name+" registered."; msg.className="ok"; form.reset(); load() }
+    else { msg.textContent=errText(d); msg.className="bad" }
+  }catch(e){ msg.textContent="Network problem. Try again."; msg.className="bad" }
+  finally{ btn.disabled=false }
+});
+load();
+</script>
+{% endblock %}

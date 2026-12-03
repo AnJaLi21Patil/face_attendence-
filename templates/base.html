@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ ORGANISATION_NAME }} · Attendance</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#16181d;--muted:#667085;--line:#e3e6eb;--accent:#1f5eff;--ok:#12723a;--warn:#a15c07;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--card:#181b21;--text:#eceef2;--muted:#98a2b3;--line:#2a2f39;--accent:#6b97ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+nav strong{margin-right:auto}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+main{max-width:980px;margin:24px auto;padding:0 16px}
+h1,h2{margin:0 0 12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+input,button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button{background:var(--accent);color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--line);padding:4px 10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.table-wrap{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stats b{display:block;font-size:26px}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+video{width:100%;max-width:480px;border-radius:10px;background:#000;display:block;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<nav>
+  <strong>{{ ORGANISATION_NAME }}</strong>
+  <a href="/">Mark attendance</a>
+  <a href="/dashboard/">Dashboard</a>
+  <a href="/register/">Employees</a>
+  <a href="/admin/">Admin</a>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<script>
+function cell(text, cls){const td=document.createElement("td");td.textContent=text;if(cls)td.className=cls;return td}
+function fmtTime(iso){return iso?new Date(iso).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"–"}
+function errText(d){return d&&typeof d==="object"?Object.values(d).flat().join(" "):"Something went wrong."}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

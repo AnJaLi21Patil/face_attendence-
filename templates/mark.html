@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Mark attendance</h1>
+  <p class="muted">Look at the camera, then press the button. First scan of the day checks you in, the second checks you out.</p>
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="frame" hidden></canvas>
+  <button id="scan" disabled>Scan my face</button>
+  <p id="out" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const cam=document.getElementById("cam"), frame=document.getElementById("frame"),
+      scan=document.getElementById("scan"), out=document.getElementById("out");
+
+function say(text, cls){out.textContent=text;out.className=cls||""}
+
+navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}, audio:false})
+  .then(s=>{cam.srcObject=s;scan.disabled=false})
+  .catch(()=>say("Camera not available. Allow camera access for this site (it needs HTTPS or localhost).","bad"));
+
+scan.addEventListener("click", async ()=>{
+  frame.width=cam.videoWidth; frame.height=cam.videoHeight;
+  frame.getContext("2d").drawImage(cam,0,0);
+  const blob=await new Promise(r=>frame.toBlob(r,"image/jpeg",0.9));
+  const fd=new FormData(); fd.append("image",blob,"frame.jpg");
+  scan.disabled=true; say("Checking…","muted");
+  try{
+    const r=await fetch("/api/attendance/mark/",{method:"POST",body:fd});
+    const d=await r.json();
+    if(r.ok){
+      const cls=d.action==="check_in"||d.action==="check_out"?"ok":"warn";
+      const t=d.record?" ("+fmtTime(d.record[d.action==="check_out"?"check_out":"check_in"])+")":"";
+      say(d.message+t,cls);
+    } else if(r.status===429){ say("Too many attempts. Wait a minute and try again.","warn") }
+    else { say(d.message||"Could not process the image.","bad") }
+  }catch(e){ say("Network problem. Try again.","bad") }
+  finally{ scan.disabled=false }
+});
+</script>
+{% endblock %}

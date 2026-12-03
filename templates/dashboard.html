@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <input type="date" id="day" aria-label="Date">
+  <a id="export" href="#"><button type="button">Export CSV</button></a>
+</div>
+<div class="stats" id="stats"></div>
+<div class="card">
+  <h2>Attendance</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>In</th><th>Out</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p id="empty" class="muted" hidden>No attendance recorded for this date.</p>
+</div>
+<div class="card">
+  <h2>By department</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Department</th><th>Present</th><th>Total</th></tr></thead>
+    <tbody id="depts"></tbody>
+  </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const day=document.getElementById("day");
+day.value=new Date().toLocaleDateString("en-CA");
+
+function stat(label,value,cls){
+  const d=document.createElement("div"), b=document.createElement("b"), s=document.createElement("span");
+  b.textContent=value; if(cls) b.className=cls; s.textContent=label; s.className="muted"; d.append(b,s); return d;
+}
+
+async function load(){
+  const q="?date="+day.value;
+  document.getElementById("export").href="/api/attendance/export/"+q;
+  const [sum,list]=await Promise.all([fetch("/api/dashboard/"+q).then(r=>r.json()), fetch("/api/attendance/"+q).then(r=>r.json())]);
+  document.getElementById("stats").replaceChildren(
+    stat("Employees",sum.total), stat("Present",sum.present,"ok"), stat("Late",sum.late,"warn"),
+    stat("Absent",sum.absent,"bad"), stat("Checked out",sum.checked_out));
+  const rows=document.getElementById("rows"); rows.replaceChildren();
+  document.getElementById("empty").hidden=list.length>0;
+  for(const r of list){
+    const tr=document.createElement("tr");
+    tr.append(cell(r.emp_id),cell(r.name),cell(r.department||"–"),cell(fmtTime(r.check_in)),cell(fmtTime(r.check_out)),
+              cell(r.status==="late"?"Late":"On time", r.status==="late"?"warn":"ok"));
+    rows.append(tr);
+  }
+  const depts=document.getElementById("depts"); depts.replaceChildren();
+  for(const d of sum.departments){
+    const tr=document.createElement("tr"); tr.append(cell(d.department),cell(d.present),cell(d.total)); depts.append(tr);
+  }
+}
+day.addEventListener("change",load);
+load();
+</script>
+{% endblock %}
