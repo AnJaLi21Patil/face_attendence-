@@ -9,12 +9,12 @@ Built with Django, Django REST Framework, PostgreSQL and InsightFace.
 
 **Register an employee (staff only)**
 
-![Register employee](<img width="1903" height="811" alt="image" src="https://github.com/user-attachments/assets/3405f2e7-7e69-4d6a-9f23-6fea3f9f637b" />
+<img width="941" height="410" alt="image" src="https://github.com/user-attachments/assets/a2ab0bf9-8ac8-49f6-9f2b-73aa7409435a" />
 )
 
 **Dashboard with daily summary and CSV export (staff only)**
 
-![Dashboard](<img width="1894" height="817" alt="image" src="https://github.com/user-attachments/assets/f6f91b2e-fe7b-455b-abbb-00be723df389" />
+<img width="956" height="410" alt="image" src="https://github.com/user-attachments/assets/b3aa7ceb-4549-4199-8d95-e52e061a8666" />
 )
 
 ---
